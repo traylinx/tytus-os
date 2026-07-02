@@ -930,6 +930,10 @@
     "musiccreator.audit.play_5d12bd": "Reproducir",
     "musiccreator.audit.delete_playlist_b55b18": "Eliminar playlist",
     "musiccreator.audit.remove_from_playlist_ad3e5d": "Quitar de la playlist",
-    "musiccreator.audit.disconnect_ed28e0": "Desconectar"
+    "musiccreator.audit.disconnect_ed28e0": "Desconectar",
+    "files.shared.pullOnly": "solo recepción",
+    "files.shared.pullOnlyHint": "La sincronización progresiva v1 entrega los cambios del pod a este Mac. Las ediciones locales aún no se envían de vuelta.",
+    "files.shared.localEditsNotSynced": "{count} ediciones locales sin sincronizar",
+    "files.shared.localEditsHint": "Los archivos editados localmente en una carpeta de solo recepción no se sincronizan con los pods hasta que llegue el soporte de envío."
   }
 }

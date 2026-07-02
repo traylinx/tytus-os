@@ -80,6 +80,23 @@ export interface SharedFolderSyncStatus {
   lock_expires?: string;
   /** Verified endpoint health overlaid by the daemon (Phase 4). */
   endpoint_health?: SharedFolderEndpointHealth;
+  /**
+   * Progressive sync (sprint 2026-06-30 P4). When mode is "progressive" the
+   * event consumer, not bisync, is the mover: `state` is the daemon's strict
+   * cursor-truth conjunction and endpoint health is already folded in —
+   * the UI must trust it directly and never re-derive from bisync signals.
+   */
+  mode?: "bisync" | "progressive";
+  /** v1 progressive bindings are pull-only (pod → Mac). */
+  pull_only?: boolean;
+  /** Explicit reasons, e.g. "events_pending", "repair_required",
+   *  "local_edits_not_synced" (informational pull-only badge). */
+  reasons?: string[];
+  conflicts_unresolved?: number;
+  local_edits?: {
+    unpushed_count?: number | null;
+    scanned_at?: number | null;
+  };
 }
 
 export interface SharedFolderTargetStatus {

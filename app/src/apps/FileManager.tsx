@@ -2363,6 +2363,15 @@ export const sharedFolderSyncCategory = (
 ): SharedFolderSyncCategory | null => {
   const status = binding.sync_status;
   if (!status) return null;
+  // Progressive bindings (sprint 2026-06-30 P4): the daemon's cursor-truth
+  // state is authoritative — endpoint health is already folded in. Bisync
+  // heuristics (baselines, locks) are frozen by design here and MUST NOT
+  // override it: `endpoint ok` alone would be the old green lie in a new coat.
+  if (status.mode === "progressive") {
+    if (status.state === "synced") return "synced";
+    if (status.state === "syncing" || status.state === "pending") return "syncing";
+    return status.reasons?.includes("endpoint_unreachable") ? "failed" : "degraded";
+  }
   // Live, in-flight sync is the most informative immediate state.
   if (status.state === "syncing") {
     return status.phase === "initial_resync" ? "initialSyncing" : "syncing";
@@ -2579,6 +2588,33 @@ const BindingCard: FC<{
               <FolderSync size={10} />
             )}
             {syncLabel}
+          </span>
+        </>
+      )}
+      {binding.sync_status?.mode === "progressive" && binding.sync_status?.pull_only && (
+        <>
+          <span>·</span>
+          <span
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full"
+            title={t('files.shared.pullOnlyHint')}
+            style={{
+              color: "#90CAF9",
+              background: "rgba(33,150,243,0.08)",
+              border: "1px solid #90CAF944",
+            }}
+          >
+            {t('files.shared.pullOnly')}
+          </span>
+        </>
+      )}
+      {binding.sync_status?.reasons?.includes("local_edits_not_synced") &&
+        (binding.sync_status?.local_edits?.unpushed_count ?? 0) > 0 && (
+        <>
+          <span>·</span>
+          <span title={t('files.shared.localEditsHint')} style={{ color: "#FFB74D" }}>
+            {t('files.shared.localEditsNotSynced', {
+              count: binding.sync_status?.local_edits?.unpushed_count ?? 0,
+            })}
           </span>
         </>
       )}

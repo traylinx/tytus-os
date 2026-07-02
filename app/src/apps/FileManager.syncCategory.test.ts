@@ -85,3 +85,49 @@ describe("sharedFolderSyncCategory — Phase 4 truthful state mapping", () => {
     expect(sharedFolderSyncCategory(b({ state: "pending" }))).toBe("pending");
   });
 });
+
+describe("sharedFolderSyncCategory — progressive mode (sprint 2026-06-30 P4)", () => {
+  it("trusts the daemon's cursor-truth state directly", () => {
+    expect(sharedFolderSyncCategory(b({ mode: "progressive", state: "synced" }))).toBe("synced");
+    expect(sharedFolderSyncCategory(b({ mode: "progressive", state: "syncing" }))).toBe("syncing");
+    expect(sharedFolderSyncCategory(b({ mode: "progressive", state: "attention" }))).toBe("degraded");
+  });
+
+  it("endpoint ok can NEVER override a progressive attention (green-lie regression)", () => {
+    // The incident shape: endpoint reachable + frozen movement. In
+    // progressive mode the daemon says attention — endpoint_health ok must
+    // not resurrect synced.
+    expect(
+      sharedFolderSyncCategory(
+        b({
+          mode: "progressive",
+          state: "attention",
+          reasons: ["repair_required"],
+          endpoint_health: { state: "ok", reachable: true, stale: false },
+        }),
+      ),
+    ).toBe("degraded");
+  });
+
+  it("endpoint_unreachable reason maps to failed", () => {
+    expect(
+      sharedFolderSyncCategory(
+        b({ mode: "progressive", state: "attention", reasons: ["endpoint_unreachable"] }),
+      ),
+    ).toBe("failed");
+  });
+
+  it("local edits on a pull-only binding stay synced (informational badge)", () => {
+    expect(
+      sharedFolderSyncCategory(
+        b({
+          mode: "progressive",
+          state: "synced",
+          pull_only: true,
+          reasons: ["local_edits_not_synced"],
+          local_edits: { unpushed_count: 7 },
+        }),
+      ),
+    ).toBe("synced");
+  });
+});
