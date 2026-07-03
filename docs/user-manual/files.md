@@ -45,3 +45,19 @@ File operations must be root-anchored to the selected source. Path traversal, sy
 ## Shared folders
 
 Shared folders use the account-level sharing system. Manage global defaults and diagnostics in **Settings -> Sharing**. Use Files -> Shared for browsing/opening the configured source.
+
+### Sync states and badges
+
+Each shared folder shows a sync category derived from the daemon's truthful status:
+
+- **Synced** — every enabled pod route is caught up and the storage endpoint is reachable.
+- **Syncing** — events or changes are being applied right now.
+- **Degraded (attention)** — something needs a look: unresolved conflicts, a route waiting on a reconcile, or stale checks.
+- **Failed** — the storage endpoint is unreachable; nothing is moving.
+
+Folders on **progressive sync** (event-driven, per-folder opt-in) additionally show:
+
+- **Pull-only** — v1 progressive folders sync pod → computer only. Files you edit locally stay local and are counted under **local edits not synced**; they are never lost, and they upload again once two-way support lands or the folder is switched back to classic sync.
+- **Local edits** — an informational count of local files that differ from what the pods last delivered.
+
+Conflicts never overwrite your files: when pod content and local content genuinely diverge, both copies are kept and the incoming one gets a clearly marked conflict name. A daily background reconcile compares the folder against storage and reports (never deletes) anything missing or mismatched.
