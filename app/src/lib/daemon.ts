@@ -487,9 +487,11 @@ const isSharedFolders = (v: unknown): v is SharedFoldersList =>
  */
 const normalizeSharedFolders = (v: SharedFoldersList): SharedFoldersList => ({
   ...v,
-  bindings: v.bindings.map((b) =>
-    Array.isArray(b.pods_provisioned) ? b : { ...b, pods_provisioned: [] },
-  ),
+  bindings: v.bindings
+    .filter((b): b is typeof b => isObject(b))
+    .map((b) =>
+      Array.isArray(b.pods_provisioned) ? b : { ...b, pods_provisioned: [] },
+    ),
 });
 
 const isSharingDefaults = (v: unknown): v is SharingDefaults =>

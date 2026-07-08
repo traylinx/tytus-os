@@ -521,22 +521,38 @@ describe("daemon client — other GETs", () => {
       routes_provisioned: ["r0g3", "r1adv"],
       workdir: "/tmp/workdir",
     };
+    const nullPodsBinding = {
+      schema_version: 2,
+      bucket: "null-pods",
+      slug: "null-pods",
+      local_path: "/tmp/null-pods/",
+      auto_sync: true,
+      pods_provisioned: null,
+      workdir: "/tmp/workdir2",
+    };
     const { fetch } = makeFakeFetch([
       {
         method: "GET",
         path: "/api/shared-folders/list",
         body: {
-          bindings: [...sharedFoldersFixture.bindings, routeOnlyBinding],
+          bindings: [
+            ...sharedFoldersFixture.bindings,
+            routeOnlyBinding,
+            null, // garbage element must be dropped, not crash normalization
+            nullPodsBinding,
+          ],
         },
       },
     ]);
     const r = await createDaemonClient({ fetch }).getSharedFolders();
     expect(r.ok).toBe(true);
     if (!r.ok) return;
+    expect(r.value.bindings).toHaveLength(3);
     for (const binding of r.value.bindings) {
       expect(Array.isArray(binding.pods_provisioned)).toBe(true);
     }
     expect(r.value.bindings[1].pods_provisioned).toEqual([]);
+    expect(r.value.bindings[2].pods_provisioned).toEqual([]);
     // Populated lists pass through untouched.
     expect(r.value.bindings[0].pods_provisioned).toEqual([
       "wannolot-02",
