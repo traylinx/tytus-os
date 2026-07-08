@@ -479,6 +479,19 @@ const isFileList = (v: unknown): v is FileList =>
 const isSharedFolders = (v: unknown): v is SharedFoldersList =>
   isObject(v) && Array.isArray(v.bindings);
 
+/**
+ * Route-only daemon sidecars (schema-v3 progressive bindings) can omit
+ * pods_provisioned, but the whole sharing UI maps over it as a required
+ * array — one such record blank-screened Files and Settings (2026-07-08).
+ * Guarantee the field at the fetch boundary so no consumer needs a guard.
+ */
+const normalizeSharedFolders = (v: SharedFoldersList): SharedFoldersList => ({
+  ...v,
+  bindings: v.bindings.map((b) =>
+    Array.isArray(b.pods_provisioned) ? b : { ...b, pods_provisioned: [] },
+  ),
+});
+
 const isSharingDefaults = (v: unknown): v is SharingDefaults =>
   isObject(v) &&
   typeof v.schema_version === "number" &&
@@ -1337,9 +1350,14 @@ export const createDaemonClient = (
     },
 
     getSharedFolders: (signal) =>
-      runRequest(deps, "/api/shared-folders/list", { signal }, (b) =>
-        expectShape(b, isSharedFolders, "malformed /api/shared-folders/list"),
-      ),
+      runRequest(deps, "/api/shared-folders/list", { signal }, (b) => {
+        const r = expectShape(
+          b,
+          isSharedFolders,
+          "malformed /api/shared-folders/list",
+        );
+        return r.ok ? ok(normalizeSharedFolders(r.value)) : r;
+      }),
 
     getSharingDefaults: (signal) =>
       runRequest(deps, "/api/sharing/defaults", { signal }, (b) =>

@@ -509,6 +509,41 @@ describe("daemon client — other GETs", () => {
     expect(r.ok).toBe(true);
   });
 
+  it("getSharedFolders backfills pods_provisioned on route-only bindings", async () => {
+    // Regression 2026-07-08: a schema-v3 progressive sidecar without
+    // pods_provisioned blank-screened Files/Settings (unguarded .map).
+    const routeOnlyBinding = {
+      schema_version: 3,
+      bucket: "tytus-progressive-canary",
+      slug: "p6canary",
+      local_path: "/tmp/p6canary/",
+      auto_sync: false,
+      routes_provisioned: ["r0g3", "r1adv"],
+      workdir: "/tmp/workdir",
+    };
+    const { fetch } = makeFakeFetch([
+      {
+        method: "GET",
+        path: "/api/shared-folders/list",
+        body: {
+          bindings: [...sharedFoldersFixture.bindings, routeOnlyBinding],
+        },
+      },
+    ]);
+    const r = await createDaemonClient({ fetch }).getSharedFolders();
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    for (const binding of r.value.bindings) {
+      expect(Array.isArray(binding.pods_provisioned)).toBe(true);
+    }
+    expect(r.value.bindings[1].pods_provisioned).toEqual([]);
+    // Populated lists pass through untouched.
+    expect(r.value.bindings[0].pods_provisioned).toEqual([
+      "wannolot-02",
+      "wannolot-04",
+    ]);
+  });
+
   it("getGaragetytusStatus parses helper health and lifecycle capability", async () => {
     const { fetch } = makeFakeFetch([
       {
