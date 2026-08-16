@@ -59,6 +59,19 @@ export const AGENT_DISPLAY: Record<AgentType, AgentDisplay> = {
       "agents.hermes.highlight.3",
     ],
   },
+  cortex: {
+    icon: "/agents/cortex.svg",
+    homepage: "https://traylinx.com/cortex",
+    nameKey: "agents.cortex.name",
+    taglineKey: "agents.cortex.tagline",
+    descriptionKey: "agents.cortex.description",
+    highlightKeys: [
+      "agents.cortex.highlight.0",
+      "agents.cortex.highlight.1",
+      "agents.cortex.highlight.2",
+      "agents.cortex.highlight.3",
+    ],
+  },
 };
 
 /** Resolve display copy for an agent type, falling back to catalog data. */
