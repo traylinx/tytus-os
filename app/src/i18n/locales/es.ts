@@ -468,6 +468,19 @@ export const es: TranslationMap = {
     "Automatizaciones programadas — informes diarios, auditorías nocturnas",
   "agents.hermes.highlight.3":
     "Subagentes en paralelo — divide trabajos grandes en tareas concurrentes",
+  "agents.cortex.name": "Cortex",
+  "agents.cortex.tagline":
+    "Respuestas de tus propios documentos — con la fuente adjunta",
+  "agents.cortex.description":
+    "Sube tus contratos, manuales, políticas e informes, y pregunta en lenguaje natural. Cada respuesta cita el fragmento del que proviene, para que puedas comprobarlo. Si los documentos no contienen la respuesta, Cortex lo dice en lugar de inventarla.",
+  "agents.cortex.highlight.0":
+    "Cada respuesta lleva una cita que puedes abrir y verificar",
+  "agents.cortex.highlight.1":
+    "Dice «no está en tus documentos» en vez de adivinar",
+  "agents.cortex.highlight.2":
+    "Tu corpus sigue siendo tuyo — aislado por base de conocimiento",
+  "agents.cortex.highlight.3":
+    "Pregunta desde el chat, la API o cualquier herramienta compatible con MCP",
 
   // App Chat
   "chat.sidebar.podsHeader": "Pods",

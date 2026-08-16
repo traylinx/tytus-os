@@ -460,6 +460,19 @@ export const en: TranslationMap = {
     "Scheduled automations — daily reports, nightly audits",
   "agents.hermes.highlight.3":
     "Parallel subagents — splits big jobs into concurrent work",
+  "agents.cortex.name": "Cortex",
+  "agents.cortex.tagline":
+    "Answers from your own documents — with the source attached",
+  "agents.cortex.description":
+    "Upload your contracts, manuals, policies and reports, then ask questions in plain language. Every answer cites the passage it came from, so you can check it. If the documents do not contain the answer, Cortex says so instead of inventing one.",
+  "agents.cortex.highlight.0":
+    "Every answer carries a citation you can open and verify",
+  "agents.cortex.highlight.1":
+    "Says “not in your documents” rather than guessing",
+  "agents.cortex.highlight.2":
+    "Your corpus stays yours — isolated per knowledge base",
+  "agents.cortex.highlight.3":
+    "Ask from chat, the API, or any MCP-capable tool",
 
   // Chat app
   "chat.sidebar.podsHeader": "Pods",

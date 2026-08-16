@@ -1,6 +1,6 @@
 import type { Secret } from "./Secret";
 
-export type AgentType = "nemoclaw" | "hermes";
+export type AgentType = "nemoclaw" | "hermes" | "cortex";
 
 /**
  * Server-derived per-pod health status. Populated by the daemon's
